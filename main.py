@@ -1,5 +1,5 @@
 # -*- coding: cp1252 -*-
-import pygame, sys, random
+import os, pygame, sys, random
 from pygame.locals import *
 
 pygame.init()
@@ -12,22 +12,32 @@ WINDOWSIZE = (WINDOWWIDTH,WINDOWHEIGHT) = (int(config.readline()),int(config.rea
 screen = pygame.display.set_mode(WINDOWSIZE)
 pygame.display.set_caption("Zombies")
 
-airDarkImage = pygame.image.load("Images\\airDark.png").convert()
-grassImage = pygame.image.load("Images\\grass.png").convert()
-flowersRedImage = pygame.image.load("Images\\flowersRed.png").convert()
-flowersBlueImage = pygame.image.load("Images\\flowersBlue.png").convert()
-flowersWhiteImage = pygame.image.load("Images\\flowersWhite.png").convert()
-dirtImage = pygame.image.load("Images\\dirt.png").convert()
-stoneImage = pygame.image.load("Images\\stone.png").convert()
+base_dir = os.path.dirname(__file__)
+image_folder = os.path.join(base_dir, "Images")
 
-bulletImage = pygame.image.load("Images\\bullet.png")
+images = {}
 
-zombieRightImage = pygame.image.load("Images\\zombieRight.png")
-zombieLeftImage = pygame.image.load("Images\\zombieLeft.png")
+for filename in os.listdir(image_folder):
+    if filename.endswith(".png"):
+        name = filename[:-4]  # remove ".png"
+        path = os.path.join(image_folder, filename)
+        images[name] = pygame.image.load(path).convert()
 
-playerRightImage = pygame.image.load("Images\\playerRight.png")
-playerLeftImage = pygame.image.load("Images\\playerLeft.png")
+airDarkImage = images["airDark"]
+grassImage = images["grass"]
+flowersRedImage = images["flowersRed"]
+flowersBlueImage = images["flowersBlue"]
+flowersWhiteImage = images["flowersWhite"]
+dirtImage = images["dirt"]
+stoneImage = images["stone"]
 
+bulletImage = images["bullet"]
+
+zombieRightImage = images["zombieRight"]
+zombieLeftImage = images["zombieLeft"]
+
+playerRightImage = images["playerRight"]
+playerLeftImage = images["playerLeft"]
 playerImage = playerRightImage
 
 FPS = 30
@@ -227,14 +237,15 @@ currentWeapon = "Pistol"
 bulletDamage = 1
 ticksTillShot = 30
 
-def drawMap((x, y), xsize, ysize):
+def drawMap(coords, xsize, ysize):
+    x, y = coords
     xmin = (x - xsize//2) // 16
     xmax = (x + xsize//2) // 16
     ymin = (y - ysize//2) // 16
     ymax = (y + ysize//2) // 16
     try:
-        for xtile in xrange(xmin, xmax):
-            for ytile in xrange(ymin, ymax):
+        for xtile in range(xmin, xmax):
+            for ytile in range(ymin, ymax):
                 grid[xtile][ytile].draw(screen,((xtile * 16 + (WINDOWWIDTH / 2 - 16)) - playerRect.left),((ytile * 16) - playerRect.top + (WINDOWHEIGHT / 2 - 16)))
     except:
         pass
@@ -247,8 +258,8 @@ def movePlayer(Rect,rectX,rectY):
     x = x // 16
     y = y // 16
     
-    for xTile in xrange(x - 1,x + 1):
-        for yTile in xrange(y-  1,y + 1):
+    for xTile in range(x - 1,x + 1):
+        for yTile in range(y-  1,y + 1):
            if grid[xTile][yTile].collidable:    
                 if collisionRect.colliderect(grid[xTile][yTile].Rect):
                     return True
@@ -270,8 +281,8 @@ def moveZombie(Rect,rectX,rectY):
     x = x // 16
     y = y // 16
     
-    for xTile in xrange(x - 1,x + 1):
-        for yTile in xrange(y-  1,y + 1):
+    for xTile in range(x - 1,x + 1):
+        for yTile in range(y-  1,y + 1):
            if grid[xTile][yTile].collidable:    
                 if collisionRect.colliderect(grid[xTile][yTile].Rect):
                     return True
@@ -284,8 +295,8 @@ def zombieGetBlockCollided(Rect,rectx,recty):
     x = x // 16
     y = y // 16
     
-    for xTile in xrange(x - 1,x + 1):
-        for yTile in xrange(y-  1,y + 1):
+    for xTile in range(x - 1,x + 1):
+        for yTile in range(y-  1,y + 1):
            if grid[xTile][yTile].collidable:    
                 if collisionRect.colliderect(grid[xTile][yTile].Rect):
                     return (xTile,Ytile)
@@ -299,8 +310,8 @@ def bulletGetCollided(Rect,rectX,rectY):
     x = x // 16
     y = y // 16
     
-    for xTile in xrange(x - 1,x + 1):
-        for yTile in xrange(y-  1,y + 1):
+    for xTile in range(x - 1,x + 1):
+        for yTile in range(y-  1,y + 1):
            if grid[xTile][yTile].collidable:    
                 if collisionRect.colliderect(grid[xTile][yTile].Rect):
                     return True
@@ -360,9 +371,9 @@ while True:
 
                     selectedButton = 1
                     
-                    for x in xrange(gridLength):
+                    for x in range(gridLength):
                         grid.append([])
-                        for y in xrange(gridHeight):
+                        for y in range(gridHeight):
                             randomBlock = random.randint(1,1000)
                             if randomBlock <= 900:
                                 grid[x].append(blockGrass(x,y))
@@ -373,9 +384,9 @@ while True:
                             if randomBlock >= 967 and randomBlock <= 1000:
                                 grid[x].append(blockFlowersWhite(x,y))
 
-                    for x in xrange(gridLength):
+                    for x in range(gridLength):
                         grid.append([])
-                        for y in xrange(gridHeight):
+                        for y in range(gridHeight):
                             randomHouse = random.randint(1,2000)
                             if randomHouse == 2000:
                                 try:
